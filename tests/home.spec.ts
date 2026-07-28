@@ -10,6 +10,7 @@ import { productData } from "../test-data/productData";
 import { orderData } from "../test-data/orderData";
 import { PaymentPage } from "../pages/PaymentPage";
 import { paymentData } from "../test-data/paymentData";
+import { URL } from "../utils/Constants";
 
 test.setTimeout(60000);
 
@@ -22,8 +23,10 @@ test("Login and Checkout Product", async ({ page }) => {
     const checkoutPage = new CheckoutPage(page);
     const paymentPage = new PaymentPage(page);
 
+   
+
     // Login
-    await loginPage.openLoginPage();
+    await loginPage.open();
 
     await loginPage.login(
         loginData.email,

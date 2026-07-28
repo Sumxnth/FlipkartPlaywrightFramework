@@ -14,7 +14,7 @@ export class LoginPage extends BasePage {
     private password = this.page.locator('input[data-qa="login-password"]');
     private loginButton = this.page.locator('button[data-qa="login-button"]');
 
-    async openLoginPage() {
+    async open() {
         await this.page.goto(URL.loginUrl);
     }
 

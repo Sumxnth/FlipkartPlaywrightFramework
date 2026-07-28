@@ -1,6 +1,5 @@
 import { test } from "@playwright/test";
 import { HomePage } from "../pages/HomePage";
-import { SearchResultPage } from "../pages/SearchResultPage";
 import { ProductPage } from "../pages/ProductPage";
 import { CartPage } from "../pages/CartPage";
 import { productData } from "../test-data/productData";
@@ -9,25 +8,36 @@ test("Shopping Flow", async ({ page }) => {
 
     const homePage = new HomePage(page);
 
-    const searchResultPage = await homePage.searchProduct(
+    // Verify Login
+    await homePage.verifyUserLoggedIn();
+
+    // Go to Products page
+    await homePage.openProductsPage();
+
+    // Product Page
+    const productPage = new ProductPage(page);
+
+    // Search Product
+    await productPage.searchProduct(
         productData.productName
     );
 
-    await searchResultPage.verifySearchResult(
+    // Verify Search Result
+    await productPage.verifySearchResult(
         productData.productName
     );
 
-    const productPage = await searchResultPage.openFirstProduct();
+    // Add Product to Cart
+    await productPage.addProductToCart();
 
-    await productPage.verifyProduct(
-        productData.productName
-    );
+    // Open Cart
+    await productPage.openCart();
 
-    await productPage.addToCart();
+    // Cart Page
+    const cartPage = new CartPage(page);
 
-    const cartPage = await productPage.openCart();
-
-    await cartPage.verifyProduct(
+    // Verify Product
+    await cartPage.verifyProductInCart(
         productData.productName
     );
 
