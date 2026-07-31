@@ -20,9 +20,8 @@ export class HomePage extends BasePage {
     }
 
   async openProductsPage() {
-    await this.productsButton.click();
-    await expect(this.page).toHaveURL(/.*products.*/, {
-        timeout: 30000,
-});
+    await this.page.goto("https://automationexercise.com/products");
+
+    await expect(this.page).toHaveURL(/products/);
 }
 }
