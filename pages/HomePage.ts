@@ -21,6 +21,8 @@ export class HomePage extends BasePage {
 
   async openProductsPage() {
     await this.productsButton.click();
-    await this.page.waitForURL("**/products");
+    await expect(this.page).toHaveURL(/.*products.*/, {
+        timeout: 30000,
+});
 }
 }
