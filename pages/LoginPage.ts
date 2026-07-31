@@ -15,18 +15,31 @@ export class LoginPage extends BasePage {
     private loginButton = this.page.locator('button[data-qa="login-button"]');
 
     async open() {
-        await this.page.goto(URL.loginUrl);
-    }
+    await this.page.goto(URL.loginUrl, {
+        waitUntil: "domcontentloaded",
+    });
 
-  async login(email: string, password: string) {
+    await this.email.waitFor({
+        state: "visible",
+        timeout: 30000,
+    });
+}
+ async login(email: string, password: string) {
+
     await this.email.fill(email);
     await this.password.fill(password);
-    await this.loginButton.click();
-    // Wait for either logged-in indicator OR an error message
-    await Promise.race([
-        this.page.locator("a").filter({ hasText: "Logged in as" }).waitFor({ timeout: 20000 }),
-        this.page.getByText("incorrect").waitFor({ timeout: 20000 }).catch(() => {})
+
+    await Promise.all([
+        this.page.waitForLoadState("domcontentloaded"),
+        this.loginButton.click()
     ]);
+
+    await expect(
+        this.page.locator("a").filter({
+            hasText: "Logged in as"
+        })
+    ).toBeVisible({ timeout: 30000 });
+
 }
 
         async verifyLogin() {
