@@ -1,5 +1,6 @@
 import { expect, Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
+import { URL } from "../utils/Constants";
 
 export class CartPage extends BasePage {
 
@@ -7,8 +8,9 @@ export class CartPage extends BasePage {
         super(page);
     }
 
-    private productQuantity = this.page.locator(".cart_quantity button");
-    private productPrice = this.page.locator(".cart_price p");
+   private getProductRow(productName: string) {
+    return this.page.locator("#cart_info_table tbody tr").filter({ hasText: productName });
+}
     private totalPrice = this.page.locator(".cart_total_price");
     private removeProductButton = this.page.locator(".cart_quantity_delete");
     private proceedToCheckoutButton = this.page.getByText("Proceed To Checkout");
@@ -23,17 +25,15 @@ private placeOrderButton = this.page.getByRole("link", { name: "Place Order" });
 
     }
 
-    async verifyProductQuantity(quantity: string) {
+   async verifyProductQuantity(productName: string, quantity: string) {
+    const row = this.getProductRow(productName);
+    await expect(row.locator(".cart_quantity button")).toHaveText(quantity);
+}
 
-        await expect(this.productQuantity).toHaveText(quantity);
-
-    }
-
-    async verifyProductPrice(price: string) {
-
-        await expect(this.productPrice).toHaveText(price);
-
-    }
+async verifyProductPrice(productName: string, price: string) {
+    const row = this.getProductRow(productName);
+    await expect(row.locator(".cart_price p")).toHaveText(price);
+}
 
     async verifyTotalPrice(price: string) {
 
@@ -56,16 +56,21 @@ async verifyCartIsEmpty() {
 }
 
 async emptyCartIfNotEmpty() {
-    await this.page.goto(`${URL}/view_cart`); // or however you navigate to cart
-    const rows = this.page.locator("#cart_info_table tbody tr");
-    const count = await rows.count();
+    await this.page.goto(`${URL.baseUrl}/view_cart`);
+    await this.page.waitForLoadState("domcontentloaded");
 
-    for (let i = 0; i < count; i++) {
-        // always remove the first row since the list shrinks each time
+    const cartRows = this.page.locator("#cart_info_table tbody tr");
+    let itemsInCart = await cartRows.count();
+    let attempts = 0;
+
+    while (itemsInCart > 0 && attempts < 30) {
         await this.page.locator(".cart_quantity_delete").first().click();
-        await this.page.waitForTimeout(500); // small wait for DOM update after AJAX delete
+        await this.page.waitForTimeout(800);
+        itemsInCart = await cartRows.count();
+        attempts++;
     }
 }
+
 
 async proceedToCheckout() {
 

@@ -11,7 +11,7 @@ export class HomePage extends BasePage {
         hasText: "Logged in as"
     });
 
-    private productsButton = this.page.locator("a[href='/products']");
+   private productsButton = this.page.locator("a[href='/products']").first();
 
     async verifyUserLoggedIn() {
         await expect(this.loggedInUser).toBeVisible();

@@ -35,6 +35,9 @@ test("Login and Checkout Product", async ({ page }) => {
 
     await homePage.verifyUserLoggedIn();
 
+    // Ensure clean state before this test's assertions
+    await cartPage.emptyCartIfNotEmpty();
+
     // Search Product
     await homePage.openProductsPage();
 
@@ -56,13 +59,15 @@ test("Login and Checkout Product", async ({ page }) => {
         productData.productName
     );
 
-    await cartPage.verifyProductQuantity(
-        productData.quantity
-    );
+   await cartPage.verifyProductQuantity(
+    productData.productName,
+    productData.quantity
+);
 
-    await cartPage.verifyProductPrice(
-        productData.price
-    );
+await cartPage.verifyProductPrice(
+    productData.productName,
+    productData.price
+);
 
     await cartPage.verifyTotalPrice(
         productData.price

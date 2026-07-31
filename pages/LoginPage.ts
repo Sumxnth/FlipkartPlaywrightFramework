@@ -18,13 +18,16 @@ export class LoginPage extends BasePage {
         await this.page.goto(URL.loginUrl);
     }
 
-    async login(email: string, password: string) {
-        await this.email.fill(email);
-        await this.page.waitForTimeout(3000);
-        await this.password.fill(password);
-        await this.page.waitForTimeout(3000);
-        await this.loginButton.click();
-    }
+  async login(email: string, password: string) {
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.loginButton.click();
+    // Wait for either logged-in indicator OR an error message
+    await Promise.race([
+        this.page.locator("a").filter({ hasText: "Logged in as" }).waitFor({ timeout: 20000 }),
+        this.page.getByText("incorrect").waitFor({ timeout: 20000 }).catch(() => {})
+    ]);
+}
 
         async verifyLogin() {
 
