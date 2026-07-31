@@ -17,10 +17,8 @@ export class HomePage extends BasePage {
         await expect(this.loggedInUser).toBeVisible();
     }
 
-    async openProductsPage() {
-         await this.page.waitForTimeout(5000);
-        await this.productsButton.click();
-        await this.page.waitForTimeout(5000);
-    }
-
+  async openProductsPage() {
+    await this.productsButton.click();
+    await this.page.waitForURL("**/products");
+}
 }

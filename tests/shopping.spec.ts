@@ -4,15 +4,25 @@ import { ProductPage } from "../pages/ProductPage";
 import { CartPage } from "../pages/CartPage";
 import { productData } from "../test-data/productData";
 
+test.use({
+    storageState: "auth/auth.json",
+});
+
 test("Shopping Flow", async ({ page }) => {
+    
+     await page.goto("https://automationexercise.com/");
+await page.waitForLoadState("networkidle");
+
 
     const homePage = new HomePage(page);
 
     // Verify Login
     await homePage.verifyUserLoggedIn();
 
+
     // Go to Products page
     await homePage.openProductsPage();
+    await page.waitForURL("**/products");
 
     // Product Page
     const productPage = new ProductPage(page);

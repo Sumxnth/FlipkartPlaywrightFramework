@@ -55,6 +55,18 @@ async verifyCartIsEmpty() {
 
 }
 
+async emptyCartIfNotEmpty() {
+    await this.page.goto(`${URL}/view_cart`); // or however you navigate to cart
+    const rows = this.page.locator("#cart_info_table tbody tr");
+    const count = await rows.count();
+
+    for (let i = 0; i < count; i++) {
+        // always remove the first row since the list shrinks each time
+        await this.page.locator(".cart_quantity_delete").first().click();
+        await this.page.waitForTimeout(500); // small wait for DOM update after AJAX delete
+    }
+}
+
 async proceedToCheckout() {
 
     await this.proceedToCheckoutButton.click();
